@@ -1,0 +1,156 @@
+Isabelle Norris
+
+Idea - Little block push puzzle game about a robot trying to recharge battery
+
+What to add:
+- import images (background, robot sprite, boxes)
+- work out puzzle design (do it in baba is you as tester)
+- code movement (+ limit)
+- code win condition
+- code pushing blocks
+- add win/lose screen
+
+
+// Block array 
+let r = 0;
+let xA = [];
+let yA = []; 
+let colors = [];
+let blocks = 8; 
+let blockW = 30; 
+let blockH = 30; 
+let spacer = 20;  
+let speed = 2.5; 
+let moveright = true; 
+let cubeX = 200;
+
+
+function setup() {
+  createCanvas(500, 400); 
+  // Save starting X & Y positions
+  for(let i=0; i<blocks; i++){
+    xA[i] = i*(blockW+spacer)+spacer; 
+    yA[i] = blockH/2; 
+    // Save/set the color if ODD or EVEN 
+    if(i % 2 == 0) { 
+      colors[i] =  [255,0,0]; 
+    }else{
+      colors[i] =  [0,255,0]; 
+    }
+  }
+}
+
+function draw(){
+  background(20); 
+  fill(200); 
+
+  // Draw the blocks 
+  for(let i=0; i<blocks; i++){
+    fill(colors[i]);
+    rect(xA[i], yA[i], blockW, blockH);
+    // Determine their direction of travel
+    if(moveright){
+      xA[i] += speed;
+    }else{
+      xA[i] -= speed;
+    }
+  }
+  
+  // Check right edge 
+  let rightedge = xA[blocks-1]+blockW;
+  if(rightedge > width){
+    console.log('MOVE LEFT'); 
+    moveright = false; 
+    for(let i=0; i<blocks; i++){
+    yA[i] += 10;
+  }
+  }
+
+  // Check left edge 
+  let leftedge = xA[0];
+  if(leftedge < 0){
+    console.log('MOVE RIGHT'); 
+    moveright = true; 
+    for(let i=0; i<blocks; i++){
+    yA[i] += 10;
+  }
+  }
+  if (keyCode === RIGHT_ARROW) {
+    cubeX += 10;
+  } else if (keyCode === LEFT_ARROW) {
+    cubeX -= 10;
+  }  
+  fill(120);
+  let cube = square(cubeX, 350, 50);
+}
+function keyPressed() {
+  
+    if (keyCode === RIGHT_ARROW) {
+      cube.move(RIGHT_ARROW);
+    } else if (keyCode === LEFT_ARROW) {
+      cube.move(LEFT_ARROW);
+    }
+  }
+
+
+
+  
+//    if (keyIsDown(LEFT_ARROW) === true) {
+//    cubeX -= 10;
+//  }
+//  if (keyIsDown(RIGHT_ARROW) === true) {
+//    cubeX += 10;
+//  }
+
+
+
+
+
+
+
+
+
+
+
+
+let moves = 0;
+let cubeX = 275;
+let cubeY = 350;
+
+function setup() {
+  createCanvas(windowWidth, windowHeight);
+}
+
+function draw() {
+  background(220);
+  fill(255);
+  rect(75, 50, 450, 400);
+
+
+  fill(0);
+  square(cubeX, cubeY, 50);
+
+    //noLoop();
+  
+  }
+  function keyPressed() {
+     if (keyCode === RIGHT_ARROW) {
+      cubeX += 50;
+    } else if (keyCode === LEFT_ARROW) {
+      cubeX -= 50;
+    } else if (keyCode === UP_ARROW) {
+      cubeY -= 50;
+    } else if (keyCode === DOWN_ARROW) {
+      cubeY += 50;
+    }}
+
+
+    function crate(crateX, crateY) { //adds all the crates to a list so the player can check if they are about to push a crate
+  tempCrate = [];
+  fill(200, 20, 135);
+  square(crateX, crateY, 40);
+  tempCrate.push(crateX);
+  tempCrate.push(crateY);
+  CrateList.push(tempCrate);
+}
+function CrateListDraw() {}
