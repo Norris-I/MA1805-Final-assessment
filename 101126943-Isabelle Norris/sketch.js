@@ -16,14 +16,18 @@ let CanvasWidth;
 let CanvasHeight;
 let GameStarted = false;
 let WinCondition = false;
+let maxMoves = 18;
 
-function preload() {
+function preload() { //preloading all images for the game
   boxSprite = loadImage("Box 1.png");
   wallSprite = loadImage("Wall 1.png");
   forwardSprite = loadImage("BotFront.png");
   backwardSprite = loadImage("BotBack.png");
   leftSprite = loadImage("BotLeft.png");
   rightSprite = loadImage("BotRight.png");
+  startScreen = loadImage("startScreen.png");
+  winScreen = loadImage("Win Screen.png");
+  gameOverScreen = loadImage("loseScreen.png");
   spriteList = [forwardSprite, backwardSprite, leftSprite, rightSprite];
   spriteIndex = 0;
 }
@@ -31,7 +35,8 @@ function preload() {
 function setup() {
   CanvasWidth = windowWidth;
   CanvasHeight = windowHeight;
-  createCanvas(1276, 654);
+  //createCanvas(1276, 654);
+  createCanvas(CanvasWidth, CanvasHeight);
   PlayerX = 540;
   PlayerY = 500;
   
@@ -41,8 +46,10 @@ function setup() {
 function draw() {
   if (GameStarted === false) {
     Start();
-  } else if (WinCondition === true) {
-    GameWin()
+  } else if (WinCondition === true) { //check if the player has won the game
+    GameWin() 
+  }else if (maxMoves < 1) {
+    gameOver(); // lose the game if the player runs out of moves
   } else  {
     Game();
     
@@ -51,19 +58,17 @@ function draw() {
   
 }
 function Start() {
-  image(rightSprite, 20, 40);
-  textSize(32);
-  text("Bot Game", 20, 40);
-  text("click to Start", 20, 280);
-  
+  background(25,32,52);
+  image(startScreen, 150, 0, CanvasWidth-300, CanvasHeight); //starting screen for the game
  }
+
 function Game() {
-  button = createButton('Restart');
+  button = createButton('Restart'); //restart button in case of a softlock or player wishes to start over
   button.position(20, 540);
   button.mousePressed(() => {
     window.location.reload();
   });
-   background(25,32,52);
+   background(25,32,52); //setting up the whole game
    fill(148, 150, 153);
    rect(380, 180, 360, 360);
    levelOne();
@@ -73,19 +78,21 @@ function Game() {
    text("Arrow Keys to Move", 20, 280);
    text("Push boxes into each other to stack", 20, 300);
    text("and remove them", 20, 320);
+   text("Moves left: " + maxMoves, 20, 340);
 
  }
  function GameWin() {
-  image(rightSprite, 20, 40);
-  textSize(32);
-  text("You Win!", 20, 280);
+  background(25,32,52);
+  image(winScreen, 150, 0, CanvasWidth-300, CanvasHeight);
  }
-//window.location.reload() //reloads the page when the player wins
+
+ function gameOver() {
+  background(25,32,52);
+  image(gameOverScreen, 150, 0, CanvasWidth-300, CanvasHeight);
+ }
+
 function player() {
-  // noStroke();
-  // fill(0,255,0);
-  //rect(PlayerX, PlayerY, playerWidth, playerHeight);
-  image(spriteList[spriteIndex], PlayerX, PlayerY, playerWidth, playerHeight);
+  image(spriteList[spriteIndex], PlayerX, PlayerY, playerWidth, playerHeight); //draws player, goes through sprites in array
   fill(0, 0, 0);
   winbox = rect(540, 140, 40, 40);
 
@@ -94,7 +101,7 @@ function player() {
 function mouseClicked() {
   GameStarted = true;
 }
-function keyPressed() {
+function keyPressed() { //entire movement engine
 if (PlayerX === 540 && PlayerY === 180) {
       WinCondition = true;
     }
@@ -150,7 +157,9 @@ if (PlayerX === 540 && PlayerY === 180) {
     }
     
   }
-  pushBox(moveDirection);
+  pushBox(moveDirection); //runs the check for what direction the box was pushed (if a box is being pushed)
+
+  maxMoves -= 1; //decrease the number of moves left by 1 each time the player moves
 }
 
 
@@ -162,7 +171,7 @@ function blockade(blockadeX, blockadeY) { //adds all the blocks to a list so the
   BlockadeList.push(tempBlock);
 }
 
-function crateMaker(crateX, crateY) {
+function crateMaker(crateX, crateY) { //crate placing function 
   image(boxSprite, crateX, crateY, 40, 40);
 }
 
@@ -173,7 +182,7 @@ function crateLists(level){
 }//adds all the crates to a list so the player can check if they are on a crate
 
 
-function pushBox (direction) {
+function pushBox (direction) { // checks what direction to move a pushed box and move it
   for (let i = 0; i < CrateList.length; i++) {
         if (PlayerX === CrateList[i][0] && PlayerY === CrateList[i][1]) {
           
@@ -194,7 +203,7 @@ function pushBox (direction) {
       }
 
 }
-function overlapCheck(direction, listX) {
+function overlapCheck(direction, listX) { //stops a box being pushed throough a blockade
   for (let i = 0; i < BlockadeList.length; i++) {
         if (CrateList[listX][0] === BlockadeList[i][0] && CrateList[listX][1] === BlockadeList[i][1]) {
           if (direction === "left") {
@@ -214,7 +223,7 @@ function overlapCheck(direction, listX) {
     }
 }
 
-function levelOne () { 
+function levelOne () { //all the bloackade places for the level, crates are stored in the array
   blockade(380, 180);
   blockade(420, 180);
   blockade(460, 180);
@@ -266,5 +275,5 @@ function levelOne () {
     crateMaker(CrateList[i][0], CrateList[i][1]);
   }
 
-   //draw the level
+   //draw the levels boxes/blockades
 }
